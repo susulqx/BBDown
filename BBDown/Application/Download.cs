@@ -264,11 +264,12 @@ internal partial class Program
                     subtitleInfo = pageAssets.SubtitleInfo;
                     if (pageAssets.EarlyResult.HasValue) return pageAssets.EarlyResult.Value;
 
-                    // --danmaku-only 只需 cid，弹幕 XML 不受播放权限约束（会员番剧无需大会员）：
-                    // 在解析播放地址之前就取弹幕。否则 playurl 因大会员限制失败、退而抓取的网页源码
-                    // 也取不到播放信息时，本分P会连带整集弹幕一起失败，还会打印与弹幕无关的轨道信息。
+                    // --danmaku-only / --danmaku-only-full 只需 cid，弹幕数据不受播放权限约束
+                    //（会员番剧无需大会员）：在解析播放地址之前就取弹幕。否则 playurl 因大会员限制
+                    // 失败、退而抓取的网页源码也取不到播放信息时，本分P会连带整集弹幕一起失败，
+                    // 还会打印与弹幕无关的轨道信息——--danmaku-only-full 曾因此直接走完解析并下载视频。
                     // --only-show-info 仍以展示流信息为准（原行为：只解析、不产出弹幕）。
-                    if (request.Job.Options.DanmakuOnly && !request.Job.Options.OnlyShowInfo)
+                    if ((request.Job.Options.DanmakuOnly || request.Job.Options.DanmakuOnlyFull) && !request.Job.Options.OnlyShowInfo)
                     {
                         var danmakuSavePath = PathUtil.ResolveWorkPath(FormatSavePath(
                             request.SavePathFormat, title, null, null,
